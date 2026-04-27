@@ -1,0 +1,215 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Web Scraper Dashboard</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: 'Segoe UI', sans-serif;
+      background: #0f0f1a;
+      color: #e0e0e0;
+      min-height: 100vh;
+    }
+
+    header {
+      background: linear-gradient(135deg, #1a1a2e, #16213e);
+      padding: 30px 40px;
+      border-bottom: 2px solid #e94560;
+    }
+
+    header h1 {
+      font-size: 28px;
+      color: #e94560;
+      letter-spacing: 1px;
+    }
+
+    header p {
+      color: #888;
+      margin-top: 4px;
+      font-size: 14px;
+    }
+
+    .container {
+      max-width: 900px;
+      margin: 30px auto;
+      padding: 0 20px;
+    }
+
+    .search-bar {
+      display: flex;
+      gap: 10px;
+      margin-bottom: 20px;
+    }
+
+    .search-bar input {
+      flex: 1;
+      padding: 10px 16px;
+      border-radius: 8px;
+      border: 1px solid #333;
+      background: #1a1a2e;
+      color: #e0e0e0;
+      font-size: 14px;
+      outline: none;
+    }
+
+    .search-bar input:focus {
+      border-color: #e94560;
+    }
+
+    .search-bar button {
+      padding: 10px 20px;
+      background: #e94560;
+      color: white;
+      border: none;
+      border-radius: 8px;
+      cursor: pointer;
+      font-size: 14px;
+    }
+
+    .search-bar button:hover {
+      background: #c73652;
+    }
+
+    .stats {
+      font-size: 13px;
+      color: #888;
+      margin-bottom: 16px;
+    }
+
+    .stats span {
+      color: #e94560;
+      font-weight: bold;
+    }
+
+    .article-list {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .article-card {
+      background: #1a1a2e;
+      border: 1px solid #2a2a3e;
+      border-radius: 10px;
+      padding: 16px 20px;
+      transition: border-color 0.2s;
+    }
+
+    .article-card:hover {
+      border-color: #e94560;
+    }
+
+    .article-card a {
+      color: #c9d1d9;
+      text-decoration: none;
+      font-size: 15px;
+      font-weight: 500;
+      line-height: 1.5;
+    }
+
+    .article-card a:hover {
+      color: #e94560;
+    }
+
+    .article-meta {
+      margin-top: 6px;
+      font-size: 12px;
+      color: #555;
+    }
+
+    .pagination {
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      gap: 10px;
+      margin-top: 30px;
+      padding-bottom: 40px;
+    }
+
+    .pagination a {
+      padding: 8px 16px;
+      background: #1a1a2e;
+      border: 1px solid #333;
+      border-radius: 6px;
+      color: #e0e0e0;
+      text-decoration: none;
+      font-size: 13px;
+    }
+
+    .pagination a:hover {
+      border-color: #e94560;
+      color: #e94560;
+    }
+
+    .pagination .current {
+      padding: 8px 16px;
+      background: #e94560;
+      border-radius: 6px;
+      color: white;
+      font-size: 13px;
+    }
+
+    .empty {
+      text-align: center;
+      color: #555;
+      padding: 60px 0;
+      font-size: 15px;
+    }
+  </style>
+</head>
+<body>
+
+  <header>
+    <h1>🔍 Web Scraper Dashboard</h1>
+    <p>Live news headlines from Hacker News — auto-updated every 10 minutes</p>
+  </header>
+
+  <div class="container">
+
+    <form class="search-bar" method="GET" action="/">
+      <input type="text" name="q" placeholder="Search articles..." value="{{ search }}" />
+      <button type="submit">Search</button>
+      {% if search %}
+        <a href="/" style="padding:10px 14px; background:#2a2a3e; border-radius:8px; color:#aaa; text-decoration:none; font-size:13px;">✕ Clear</a>
+      {% endif %}
+    </form>
+
+    <div class="stats">
+      Showing <span>{{ articles | length }}</span> of <span>{{ total }}</span> articles
+      {% if search %} for "<span>{{ search }}</span>"{% endif %}
+    </div>
+
+    <div class="article-list">
+      {% if articles %}
+        {% for article in articles %}
+          <div class="article-card">
+            <a href="{{ article['url'] }}" target="_blank" rel="noopener">{{ article['title'] }}</a>
+            <div class="article-meta">🕒 {{ article['scraped_at'] }}</div>
+          </div>
+        {% endfor %}
+      {% else %}
+        <div class="empty">No articles found. Run the scraper first.</div>
+      {% endif %}
+    </div>
+
+    {% if total_pages > 1 %}
+    <div class="pagination">
+      {% if page > 1 %}
+        <a href="?q={{ search }}&page={{ page - 1 }}">← Prev</a>
+      {% endif %}
+
+      <span class="current">Page {{ page }} of {{ total_pages }}</span>
+
+      {% if page < total_pages %}
+        <a href="?q={{ search }}&page={{ page + 1 }}">Next →</a>
+      {% endif %}
+    </div>
+    {% endif %}
+
+  </div>
+
+</body>
+</html>
